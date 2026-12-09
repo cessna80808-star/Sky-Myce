@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundSource
 import org.cef.browser.CefDevToolsClient
 import java.util.concurrent.CompletableFuture
 import me.mycellium.skymyce.utils.currentScreen
+import me.mycellium.skymyce.utils.openScreen
 
 /** The real Chromium paints a self-contained page; no website, game server or community session is opened. */
 internal class GuiVisualBrowserFixture {
@@ -31,6 +32,7 @@ internal class GuiVisualBrowserFixture {
     private var paintX = 0.0
     private var paintY = 0.0
     private var settled = 0
+    private var earlyClose = 0
     private val text = "Sky-Myce native input"
 
     fun advance(client: Minecraft): Boolean {
@@ -40,7 +42,12 @@ internal class GuiVisualBrowserFixture {
         check(!runtimeStatus.startsWith("Browser unavailable") && !runtimeStatus.startsWith("Chromium could not start") &&
             !runtimeStatus.startsWith("Browser runtime was started")) { "Native browser setup failed: $runtimeStatus" }
         check(System.nanoTime() < deadline) { "Native browser check timed out at phase $phase: $runtimeStatus" }
+        // Leave while Chromium is still creating the page, as a player pressing Esc before it loads; the game must survive.
+        if (earlyClose in 1..60) { if (++earlyClose > 60) client.openScreen(screen); return false }
         check(client.currentScreen === screen)
+        if (earlyClose == 0 && screen.session != null) {
+            println("Native browser check: closing a page with ready=${screen.session?.ready}"); earlyClose = 1; screen.onClose(); return false
+        }
         val session = screen.session?.takeIf { it.ready } ?: return false
         if (!session.browser.isTextureReady) return false
         if (tools == null) tools = session.browser.devToolsClient

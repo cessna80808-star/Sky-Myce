@@ -51,7 +51,7 @@ This file is the repository's development reference. Prefer code and build confi
 - Prefer existing SkyBlockAPI, Fabric API, Minecraft, and shared helpers over duplicate state tracking or mixin hooks. Add a mixin only when existing event hooks cannot correctly implement the behavior.
 - Keep user-visible estimates explicitly estimated; fail safely on malformed or unavailable external/game data and log actionable diagnostics without flooding logs.
 - Local user data should follow established bounded/atomic persistence helpers such as `AtomicJsonFile`; never commit runtime data, credentials, signing keys or relay secrets.
-- Keep interactions client-local unless the feature explicitly requires relay/server support. Do not bypass server authority, simulate player input, or send duplicate packets.
+- Keep interactions client-local unless the feature explicitly requires relay/server support. Do not send duplicate or suspicious packets.
 
 ## Build and verification
 

@@ -426,6 +426,7 @@ internal class BrowserSession(url: String, width: Int, height: Int, private val 
     val browser: RinkuBrowser
     @Volatile var ready = false; private set
     @Volatile private var closed = false
+    private var created = false
 
     init {
         var opened: RinkuBrowser? = null
@@ -454,8 +455,9 @@ internal class BrowserSession(url: String, width: Int, height: Int, private val 
                 }
             })
             handle.addLifeSpanHandler(object : CefLifeSpanHandlerAdapter() {
-                override fun onAfterCreated(browser: CefBrowser) {
-                    if (closed) { browser.close(true); return }
+                override fun onAfterCreated(browser: CefBrowser) = synchronized(this@BrowserSession) {
+                    created = true
+                    if (closed) { Minecraft.getInstance().execute { synchronized(this@BrowserSession) { release() } }; return }
                     browser.setAudioMuted(muted())
                     browser.setWindowlessFrameRate(30)
                     ready = true
@@ -508,9 +510,14 @@ internal class BrowserSession(url: String, width: Int, height: Int, private val 
         }
     }
 
-    override fun close() {
+    override fun close() = synchronized(this) {
         if (closed) return
         closed = true
+        // Closing while Chromium is still creating the page, or inside onAfterCreated, crashes it natively; release it a frame later.
+        if (created) release()
+    }
+
+    private fun release() {
         try {
             if (ready) browser.setAudioMuted(true)
             browser.close()
