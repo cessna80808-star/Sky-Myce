@@ -3,6 +3,9 @@
 Newest first. Every release gets a `## <version> (<date>)` section with one line per change you can see in game. The
 Daily Digest shows this whole file, the update prompt shows the section for the new version, and a copy goes to Discord.
 
+## 2.9.1 (2026-12-09)
+- Closing the in-game browser before a page finishes opening no longer crashes the game.
+
 ## 2.9.0 (2026-11-26)
 - Sky-Myce now runs on Minecraft 26.2 only. 2.8.0-beta-061 is the last build for 26.1.2.
 - The Spirit Leap menu no longer shows live previews, and Crush Camera is gone for now. Both need a camera that doesn't work on 26.2 yet.
